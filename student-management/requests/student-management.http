@@ -1,0 +1,143 @@
+@baseUrl = http://localhost:8081
+# Base64 value for the local demo user admin:admin123
+@auth = Basic YWRtaW46YWRtaW4xMjM=
+@demoStudentId = 9001
+@validationStudentId = 9002
+
+### 1. Public hello endpoint
+GET {{baseUrl}}/hello
+
+### 2. Protected endpoint without credentials (expect 401)
+GET {{baseUrl}}/students
+
+### 3. Remove a previous demo student (404 is okay if it does not exist)
+DELETE {{baseUrl}}/students/{{demoStudentId}}
+Authorization: {{auth}}
+
+### 4. Remove a previous validation student
+DELETE {{baseUrl}}/students/{{validationStudentId}}
+Authorization: {{auth}}
+
+### 5. Create a student
+POST {{baseUrl}}/students
+Authorization: {{auth}}
+Content-Type: application/json
+
+{
+  "id": 9001,
+  "name": "Neha",
+  "email": "neha@example.com"
+}
+
+### 6. Get all students
+GET {{baseUrl}}/students
+Authorization: {{auth}}
+
+### 7. Get one student
+GET {{baseUrl}}/students/9001
+Authorization: {{auth}}
+
+### 8. Update the student
+PUT {{baseUrl}}/students/9001
+Authorization: {{auth}}
+Content-Type: application/json
+
+{
+  "id": 9001,
+  "name": "Neha Sharma",
+  "email": "neha.sharma@example.com"
+}
+
+### 9. Search by exact name
+GET {{baseUrl}}/students/search/name/Neha%20Sharma
+Authorization: {{auth}}
+
+### 10. Search by part of the name
+GET {{baseUrl}}/students/search/name/contains/Neha
+Authorization: {{auth}}
+
+### 11. Search by email
+GET {{baseUrl}}/students/search/email/neha.sharma@example.com
+Authorization: {{auth}}
+
+### 12. Pagination
+GET {{baseUrl}}/students/page?page=0&size=2
+Authorization: {{auth}}
+
+### 13. Sort by name
+GET {{baseUrl}}/students/sort/name
+Authorization: {{auth}}
+
+### 14. List courses
+GET {{baseUrl}}/courses
+Authorization: {{auth}}
+
+### 15. Add a course
+POST {{baseUrl}}/students/9001/courses
+Authorization: {{auth}}
+Content-Type: application/json
+
+{
+  "courseName": "Enterprise Java",
+  "credits": 4
+}
+
+### 16. Get the student with the course
+GET {{baseUrl}}/students/9001
+Authorization: {{auth}}
+
+### 17. Invalid student data (expect 400)
+POST {{baseUrl}}/students
+Authorization: {{auth}}
+Content-Type: application/json
+
+{
+  "id": -5,
+  "name": "   ",
+  "email": "not-an-email"
+}
+
+### 18. Create another student for PUT testing
+POST {{baseUrl}}/students
+Authorization: {{auth}}
+Content-Type: application/json
+
+{
+  "id": 9002,
+  "name": "Karan",
+  "email": "karan@example.com"
+}
+
+### 19. Invalid update (expect 400)
+PUT {{baseUrl}}/students/9002
+Authorization: {{auth}}
+Content-Type: application/json
+
+{
+  "id": 9002,
+  "name": "",
+  "email": "invalid-email"
+}
+
+### 20. Valid update
+PUT {{baseUrl}}/students/9002
+Authorization: {{auth}}
+Content-Type: application/json
+
+{
+  "id": 9002,
+  "name": "Karan Mehta",
+  "email": "karan.mehta@example.com"
+}
+
+### 21. Missing student (expect 404)
+GET {{baseUrl}}/students/999999
+Authorization: {{auth}}
+
+### 22. Delete student and its courses
+DELETE {{baseUrl}}/students/9001
+Authorization: {{auth}}
+
+### 23. Delete validation student
+DELETE {{baseUrl}}/students/9002
+Authorization: {{auth}}
